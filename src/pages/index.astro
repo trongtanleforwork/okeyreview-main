@@ -1,11 +1,5 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getLatestReviews } from "../lib/feed";
-const reviews = await getLatestReviews(12);
-const formatDate = (value: string) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Recently published" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
-};
 ---
 <BaseLayout>
   <section class="hero">
@@ -27,15 +21,8 @@ const formatDate = (value: string) => {
     <div><a href="https://tech.okeyreview.com/"><span class="dot dot-blue"></span> OkeyReview Tech ↗</a><a href="https://goods.okeyreview.com/"><span class="dot dot-gold"></span> OkeyReview Goods ↗</a></div>
   </section>
   <section class="section" id="latest">
-    <div class="section-heading"><div><span class="eyebrow">FRESH FROM OUR EDITORS</span><h2>Latest reviews</h2><p>New perspectives from across the OkeyReview network.</p></div><span class="result-count">{reviews.length} articles</span></div>
-    {reviews.length ? <div class="review-grid">
-      {reviews.map((review) => <article class="review-card">
-        <div class="card-top"><span class:list={["source-tag", review.source.toLowerCase()]}>{review.source}</span><time>{formatDate(review.pubDate)}</time></div>
-        <h3><a href={review.link} target="_blank" rel="noopener noreferrer">{review.title}</a></h3>
-        <p>{review.description || "Read the full review for details, insights and practical takeaways."}</p>
-        <a class="card-link" href={review.link} target="_blank" rel="noopener noreferrer">Read review <span>↗</span></a>
-      </article>)}
-    </div> : <div class="empty-state"><h3>Fresh reviews are on the way.</h3><p>Explore our specialist publications in the meantime.</p><div class="hero-actions"><a class="button button-primary" href="https://tech.okeyreview.com/">Explore Tech</a><a class="button button-secondary" href="https://goods.okeyreview.com/">Explore Goods</a></div></div>}
+    <div class="section-heading"><div><span class="eyebrow">FRESH FROM OUR EDITORS</span><h2>Latest reviews</h2><p>New perspectives from across the OkeyReview network.</p></div><span class="result-count" id="result-count">Loading…</span></div>
+    <div class="review-grid" id="review-grid" aria-live="polite"><p>Loading the latest reviews…</p></div>
   </section>
   <section class="section channels">
     <div class="section-heading"><div><span class="eyebrow">EXPLORE BY INTEREST</span><h2>Two specialist destinations</h2><p>Go deeper with focused reviews and coverage.</p></div></div>
@@ -45,4 +32,52 @@ const formatDate = (value: string) => {
     </div>
   </section>
   <section class="closing-cta"><span class="eyebrow">A MORE INFORMED WAY TO CHOOSE</span><h2>Less guesswork.<br />More confidence.</h2><p>Start with a specialist review. Finish with a decision that makes sense for you.</p><a class="button button-primary" href="#latest">Browse the latest</a></section>
+  <script>
+    const grid = document.querySelector("#review-grid");
+    const count = document.querySelector("#result-count");
+    const formatDate = (value) => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "Recently published" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
+    };
+    const el = (tag, className, value) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value !== undefined) node.textContent = value;
+      return node;
+    };
+    async function loadReviews() {
+      try {
+        const response = await fetch("/api/reviews?limit=12", { headers: { accept: "application/json" } });
+        if (!response.ok) throw new Error("Review feed unavailable");
+        const reviews = await response.json();
+        count.textContent = reviews.length + " articles";
+        grid.replaceChildren();
+        if (!reviews.length) {
+          const empty = el("div", "empty-state");
+          empty.append(el("h3", "", "Fresh reviews are on the way."), el("p", "", "Explore our specialist publications in the meantime."));
+          const actions = el("div", "hero-actions");
+          const tech = el("a", "button button-primary", "Explore Tech"); tech.href = "https://tech.okeyreview.com/";
+          const goods = el("a", "button button-secondary", "Explore Goods"); goods.href = "https://goods.okeyreview.com/";
+          actions.append(tech, goods); empty.append(actions); grid.append(empty); return;
+        }
+        for (const review of reviews) {
+          const card = el("article", "review-card");
+          const top = el("div", "card-top");
+          top.append(el("span", "source-tag " + review.source.toLowerCase(), review.source), el("time", "", formatDate(review.pubDate)));
+          const heading = el("h3");
+          const link = el("a", "", review.title);
+          link.href = review.link; link.target = "_blank"; link.rel = "noopener noreferrer";
+          heading.append(link);
+          const description = el("p", "", review.description || "Read the full review for details, insights and practical takeaways.");
+          const read = el("a", "card-link", "Read review ↗");
+          read.href = review.link; read.target = "_blank"; read.rel = "noopener noreferrer";
+          card.append(top, heading, description, read); grid.append(card);
+        }
+      } catch {
+        count.textContent = "Temporarily unavailable";
+        grid.replaceChildren(el("p", "", "We couldn't load the latest reviews right now. Please visit OkeyReview Tech or Goods directly."));
+      }
+    }
+    loadReviews();
+  </script>
 </BaseLayout>
