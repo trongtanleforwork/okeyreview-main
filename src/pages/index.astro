@@ -2,8 +2,6 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getLatestReviews } from "../lib/feed";
 const reviews = await getLatestReviews(12);
-const tech = reviews.filter((item) => item.source === "Tech");
-const goods = reviews.filter((item) => item.source === "Goods");
 const formatDate = (value: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Recently published" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
