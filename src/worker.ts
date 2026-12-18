@@ -71,11 +71,11 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && (url.pathname === "/api/reviews" || url.pathname === "/rss.xml")) {
       const cacheKey = new Request(new URL(url.pathname + (url.pathname === "/api/reviews" ? "?limit=all" : ""), url.origin));
-      const cache = caches.default;
+      const cache = (caches as CacheStorage & { default: Cache }).default;
       let reviews: Review[] | null = null;
       const cached = await cache.match(cacheKey);
       if (cached) {
-        try { reviews = await cached.json<Review[]>(); } catch { reviews = null; }
+        try { reviews = await cached.json() as Promise<Review[]>; } catch { reviews = null; }
       }
       if (!reviews) {
         reviews = await getReviews();
