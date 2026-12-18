@@ -33,19 +33,20 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </section>
   <section class="closing-cta"><span class="eyebrow">A MORE INFORMED WAY TO CHOOSE</span><h2>Less guesswork.<br />More confidence.</h2><p>Start with a specialist review. Finish with a decision that makes sense for you.</p><a class="button button-primary" href="#latest">Browse the latest</a></section>
   <script>
-    const grid = document.querySelector("#review-grid");
-    const count = document.querySelector("#result-count");
-    const formatDate = (value) => {
+    const grid = document.querySelector<HTMLElement>("#review-grid");
+    const count = document.querySelector<HTMLElement>("#result-count");
+    const formatDate = (value: string) => {
       const date = new Date(value);
       return Number.isNaN(date.getTime()) ? "Recently published" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
     };
-    const el = (tag, className, value) => {
+    const el = (tag: string, className: string, value: string) => {
       const node = document.createElement(tag);
       if (className) node.className = className;
       if (value !== undefined) node.textContent = value;
       return node;
     };
     async function loadReviews() {
+      if (!grid || !count) return;
       try {
         const response = await fetch("/api/reviews?limit=12", { headers: { accept: "application/json" } });
         if (!response.ok) throw new Error("Review feed unavailable");
@@ -64,7 +65,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           const card = el("article", "review-card");
           const top = el("div", "card-top");
           top.append(el("span", "source-tag " + review.source.toLowerCase(), review.source), el("time", "", formatDate(review.pubDate)));
-          const heading = el("h3");
+          const heading = el("h3", "", "");
           const link = el("a", "", review.title);
           link.href = review.link; link.target = "_blank"; link.rel = "noopener noreferrer";
           heading.append(link);
