@@ -75,7 +75,7 @@ export default {
       let reviews: Review[] | null = null;
       const cached = await cache.match(cacheKey);
       if (cached) {
-        try { reviews = await cached.json() as Promise<Review[]>; } catch { reviews = null; }
+        try { reviews = await cached.json() as Review[]; } catch { reviews = null; }
       }
       if (!reviews) {
         reviews = await getReviews();
