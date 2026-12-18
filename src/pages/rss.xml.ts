@@ -1,12 +1,12 @@
 import rss from "@astrojs/rss";
 import { getLatestReviews } from "../lib/feed";
 
-export async function GET(context: { site: URL }) {
+export async function GET() {
   const reviews = await getLatestReviews(30);
   return rss({
     title: "OkeyReview — Latest reviews",
     description: "Latest reviews from OkeyReview Tech and OkeyReview Goods.",
-    site: context.site,
+    site: "https://okeyreview.com",
     items: reviews.map((item) => ({
       title: `[${item.source}] ${item.title}`,
       description: item.description,
