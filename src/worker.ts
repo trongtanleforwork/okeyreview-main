@@ -27,8 +27,9 @@ function decode(value: string): string {
 }
 
 function readTag(xml: string, name: string): string {
-  const match = xml.match(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\s\S]*?)<\\/(?:[\\w-]+:)?${name}\\s*>`, "i"));
-  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
+  const pattern = "<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + name + "\\\\s*>";
+  const match = xml.match(new RegExp(pattern, "i"));
+  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim() : "";
 }
 
 async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
@@ -77,12 +78,12 @@ export default {
       if (cached) {
         try { reviews = await cached.json() as Review[]; } catch { reviews = null; }
       }
-      if (!reviews) {
+      if (!reviews || reviews.length === 0) {
         reviews = await getReviews();
         const cacheResponse = new Response(JSON.stringify(reviews), {
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" },
         });
-        ctx.waitUntil(cache.put(cacheKey, cacheResponse));
+        if (reviews.length > 0) ctx.waitUntil(cache.put(cacheKey, cacheResponse));
       }
       if (url.pathname === "/api/reviews") {
         const requested = Number(url.searchParams.get("limit") || 12);
