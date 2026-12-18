@@ -52,7 +52,15 @@ async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
           source: source.source,
         };
       })
-      .filter((item) => item.title && /^https:\/\//i.test(item.link));
+      .filter((item) => {
+        if (!item.title || !/^https:\/\//i.test(item.link)) return false;
+        const title = item.title.toLowerCase();
+        const path = new URL(item.link).pathname.toLowerCase();
+        const excludedPath = /\/posts\/policy\//.test(path) ||
+          /\/(privacy-policy|terms-of-service|affiliate-disclosure|cookie-policy|editorial-policy)\/?$/.test(path);
+        const excludedTitle = /\b(privacy policy|terms of service|affiliate disclosure|cookie policy|editorial policy)\b/.test(title);
+        return !excludedPath && !excludedTitle;
+      });
   } catch {
     return [];
   }
@@ -71,7 +79,7 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "GET" && (url.pathname === "/api/reviews" || url.pathname === "/rss.xml")) {
-      const cacheKey = new Request(new URL(url.pathname + (url.pathname === "/api/reviews" ? "?limit=all" : ""), url.origin));
+      const cacheKey = new Request(new URL(url.pathname + (url.pathname === "/api/reviews" ? "?v=2&limit=all" : "?v=2"), url.origin));
       const cache = (caches as CacheStorage & { default: Cache }).default;
       let reviews: Review[] | null = null;
       const cached = await cache.match(cacheKey);
