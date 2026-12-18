@@ -1,0 +1,38 @@
+---
+const { title = "OkeyReview — Reviews that help you choose", description = "Independent reviews, practical comparisons and buying guides for technology and everyday products.", canonical = "https://okeyreview.com/" } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151d" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OkeyReview" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="OkeyReview home"><span class="brand-mark">O</span><span>okey<span class="brand-light">review</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#latest">Latest reviews</a>
+        <a href="https://tech.okeyreview.com/">Tech</a>
+        <a href="https://goods.okeyreview.com/">Goods</a>
+        <a href="/about/">About</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <a class="brand" href="/"><span class="brand-mark">O</span><span>okey<span class="brand-light">review</span></span></a>
+      <p>Independent perspectives for better-informed choices.</p>
+      <div class="footer-links"><a href="https://tech.okeyreview.com/">OkeyReview Tech</a><a href="https://goods.okeyreview.com/">OkeyReview Goods</a><a href="/editorial-standards/">Editorial standards</a></div>
+      <small>© {new Date().getFullYear()} OkeyReview. All rights reserved.</small>
+    </footer>
+  </body>
+</html>
