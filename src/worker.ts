@@ -34,16 +34,16 @@ function withSecurityHeaders(response: Response): Response {
 
 function decode(value: string): string {
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">").replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'");
 }
 
 function readTag(xml: string, name: string): string {
-  const pattern = "<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + name + "\\\\s*>";
+  const pattern = "<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>";
   const match = xml.match(new RegExp(pattern, "i"));
-  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim() : "";
+  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
 }
 
 async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
@@ -54,7 +54,7 @@ async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
     });
     if (!response.ok) return [];
     const xml = await response.text();
-    return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+    return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
       .map(([, item]) => {
         const title = readTag(item, "title");
         const link = readTag(item, "link");
@@ -69,16 +69,16 @@ async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
         };
       })
       .filter((item) => {
-        if (!item.title || !item.pubDate || !/^https:\\/\\//i.test(item.link)) return false;
+        if (!item.title || !item.pubDate || !/^https:\/\//i.test(item.link)) return false;
         try {
           const parsed = new URL(item.link);
           const allowedHost = source.source === "Tech" ? "tech.okeyreview.com" : "goods.okeyreview.com";
           if (parsed.protocol !== "https:" || parsed.hostname !== allowedHost) return false;
           const title = item.title.toLowerCase();
           const path = parsed.pathname.toLowerCase();
-          const excludedPath = /\\/posts\\/policy\\//.test(path) ||
-            /\\/(privacy-policy|terms-of-service|affiliate-disclosure|cookie-policy|editorial-policy)\\/?$/.test(path);
-          const excludedTitle = /\\b(privacy policy|terms of service|affiliate disclosure|cookie policy|editorial policy)\\b/.test(title);
+          const excludedPath = /\/posts\/policy\//.test(path) ||
+            /\/(privacy-policy|terms-of-service|affiliate-disclosure|cookie-policy|editorial-policy)\/?$/.test(path);
+          const excludedTitle = /\b(privacy policy|terms of service|affiliate disclosure|cookie policy|editorial policy)\b/.test(title);
           return !excludedPath && !excludedTitle;
         } catch {
           return false;
