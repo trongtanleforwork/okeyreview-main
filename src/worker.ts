@@ -27,9 +27,9 @@ function decode(value: string): string {
 }
 
 function readTag(xml: string, name: string): string {
-  const pattern = "<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + name + "\\\\s*>";
+  const pattern = "<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>";
   const match = xml.match(new RegExp(pattern, "i"));
-  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim() : "";
+  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
 }
 
 async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
