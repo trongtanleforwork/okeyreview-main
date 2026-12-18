@@ -39,12 +39,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       const date = new Date(value);
       return Number.isNaN(date.getTime()) ? "Recently published" : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
     };
-    const el = (tag: string, className: string, value: string) => {
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", value = ""): HTMLElementTagNameMap[K] {
       const node = document.createElement(tag);
       if (className) node.className = className;
       if (value !== undefined) node.textContent = value;
       return node;
-    };
+    }
     async function loadReviews() {
       if (!grid || !count) return;
       try {
@@ -65,7 +65,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           const card = el("article", "review-card");
           const top = el("div", "card-top");
           top.append(el("span", "source-tag " + review.source.toLowerCase(), review.source), el("time", "", formatDate(review.pubDate)));
-          const heading = el("h3", "", "");
+          const heading = el("h3");
           const link = el("a", "", review.title);
           link.href = review.link; link.target = "_blank"; link.rel = "noopener noreferrer";
           heading.append(link);
