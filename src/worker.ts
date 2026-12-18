@@ -27,19 +27,18 @@ function decode(value: string): string {
 }
 
 function readTag(xml: string, name: string): string {
-  const match = xml.match(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?${name}\\s*>`, "i"));
-  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim() : "";
+  const match = xml.match(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\s\S]*?)<\\/(?:[\\w-]+:)?${name}\\s*>`, "i"));
+  return match ? decode(match[1].trim()).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
 }
 
 async function readFeed(source: (typeof SOURCES)[number]): Promise<Review[]> {
   try {
     const response = await fetch(source.url, {
       headers: { accept: "application/rss+xml, application/xml, text/xml" },
-      cf: { cacheTtl: 300, cacheEverything: true },
     });
     if (!response.ok) return [];
     const xml = await response.text();
-    return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+    return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
       .map(([, item]) => {
         const title = readTag(item, "title");
         const link = readTag(item, "link");
@@ -71,7 +70,7 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "GET" && (url.pathname === "/api/reviews" || url.pathname === "/rss.xml")) {
-      const cacheKey = new Request(new URL(url.pathname + (url.pathname === "/api/reviews" ? "?limit=all" : "", url.origin)));
+      const cacheKey = new Request(new URL(url.pathname + (url.pathname === "/api/reviews" ? "?limit=all" : ""), url.origin));
       const cache = caches.default;
       let reviews: Review[] | null = null;
       const cached = await cache.match(cacheKey);
