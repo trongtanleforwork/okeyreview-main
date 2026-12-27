@@ -1,0 +1,42 @@
+---
+import type { Review } from "../lib/feed";
+import { splitVersus } from "../lib/splitVersus";
+import Art from "./Art.astro";
+
+type Props = { review: Review; feature?: boolean };
+
+const { review, feature = false } = Astro.props;
+const pair = review.source === "Tech" ? splitVersus(review.title) : null;
+const isLong = pair?.join(" ").split(" ").some(word => word.length > 8);
+const isCard = review.source === "Tech";
+const sizes = feature ? "(min-width: 62rem) 370px, 220px" : "220px";
+const date = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(new Date(review.pubDate));
+---
+
+<li class:list={["tile", `stage-${review.stage}`, { "tile-feature": feature, "tile-card": isCard }]} data-source={review.source}>
+  <a href={review.link} class="tile-link">
+    {pair && (
+      <div class:list={["cover duel", { "duel-long": isLong }]} data-duel>
+        <div class="duel-a" aria-hidden="true"><span class="duel-name">{pair[0]}</span></div>
+        <div class="duel-b" aria-hidden="true"><span class="duel-name">{pair[1]}</span></div>
+        <div class="duel-art"><Art name={review.art} {sizes} eager={feature} class="art" /></div>
+      </div>
+    )}
+    {isCard && !pair && (
+      <div class="cover cover-stage"><Art name={review.art} {sizes} eager={feature} class="art" /></div>
+    )}
+    <div class="tile-text">
+      <h3 class="tile-title">{review.title}</h3>
+      {(feature || isCard) && <p class="tile-desc">{review.description}</p>}
+      <p class="tile-meta"><b>{review.source}</b>, <time datetime={review.pubDate}>{date}</time></p>
+    </div>
+    {!isCard && (
+      <div class="tile-stage"><Art name={review.art} {sizes} eager={feature} class="art" /></div>
+    )}
+  </a>
+</li>

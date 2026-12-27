@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Art from "../components/Art.astro";
+---
+
+<BaseLayout title="Page not found | OkeyReview" noindex>
+  <div class="wrap home-hero">
+    <Art name="ring" sizes="240px" eager class="lost" />
+    <h1>Nothing in here.</h1>
+    <p>This page does not exist or has moved.</p>
+    <div class="actions"><a class="button-link" href="/#latest">See the latest reviews</a></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .lost {
+    width: 14rem;
+    height: auto;
+    margin: 0 auto 1.5rem;
+  }
+</style>

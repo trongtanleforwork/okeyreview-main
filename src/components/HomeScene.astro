@@ -1,0 +1,44 @@
+---
+/** Tech objects come in from the left, goods from the right. */
+import type { Review } from "../lib/feed";
+import Art from "./Art.astro";
+
+type Props = { reviews: Review[] };
+const { reviews } = Astro.props;
+
+const from: Record<string, [string, string]> = {
+  chat: ["170%", "60%"],
+  code: ["170%", "-60%"],
+  shield: ["130%", "90%"],
+  cloud: ["90%", "-90%"],
+  "search-chart": ["0%", "20%"],
+  serum: ["-130%", "90%"],
+  projector: ["-190%", "60%"],
+  "dash-cam": ["-90%", "-90%"],
+  pans: ["-170%", "-60%"],
+};
+const extra = ["shield", "cloud", "serum", "pans"];
+const objects = Object.keys(from).flatMap((name, i) => {
+  const review = reviews.find(({ art }) => art === name);
+  return review ? [{ name, i, review }] : [];
+});
+---
+
+<div class="scene scene-wide" data-scene>
+  <div class="plinth"></div>
+  <Art name="ring" sizes="(min-width: 48rem) 340px, 52vw" eager class="hoop" />
+  {objects.map(({ name, i, review }) => (
+    <a
+      href={review.link}
+      class:list={["obj", `obj-${name}`]}
+      style={`--i:${i};--depth:${8 + ((i * 5) % 18)};--from-x:${from[name][0]};--from-y:${from[name][1]}`}
+      aria-label={review.title}
+    >
+      <span class="obj-enter"><span class="obj-float">
+        <Art {name} sizes="(min-width: 48rem) 200px, 34vw" eager={!extra.includes(name)} />
+      </span></span>
+      <span class="obj-label" aria-hidden="true">{review.label}</span>
+    </a>
+  ))}
+  <Art name="ring" sizes="(min-width: 48rem) 340px, 52vw" eager class="hoop hoop-front" />
+</div>

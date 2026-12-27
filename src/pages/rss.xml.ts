@@ -1,8 +1,8 @@
 import rss from "@astrojs/rss";
-import { getLatestReviews } from "../lib/feed";
+import { getBuildReviews } from "../lib/buildReviews";
 
 export async function GET() {
-  const reviews = await getLatestReviews(30);
+  const reviews = (await getBuildReviews()).slice(0, 30);
   return rss({
     title: "OkeyReview — Latest reviews",
     description: "Latest reviews from OkeyReview Tech and OkeyReview Goods.",

@@ -1,0 +1,17 @@
+---
+type Props = { name: string; sizes: string; alt?: string; eager?: boolean; class?: string };
+const { name, sizes, alt = "", eager = false, class: className } = Astro.props;
+const large = name === "ring" ? 640 : 480;
+---
+
+<img
+  src={`/art/${name}-sm.webp`}
+  srcset={`/art/${name}-sm.webp ${large / 2}w, /art/${name}.webp ${large}w`}
+  {sizes}
+  width={large}
+  height={large}
+  {alt}
+  loading={eager ? "eager" : "lazy"}
+  decoding="async"
+  class={className}
+/>
